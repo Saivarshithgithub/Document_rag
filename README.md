@@ -114,4 +114,6 @@ uvicorn main:app --reload
 
 ## License
 
-_TODO: add a license (e.g. MIT) before publishing._
+This project is licensed under the MIT License — see the [LICENSE](LICENSE) file for details.
+
+Copyright (c) 2026 Gundelly Saivarshith
