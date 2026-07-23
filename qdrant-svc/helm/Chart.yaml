@@ -1,0 +1,11 @@
+apiVersion: v2
+name: qdrant-svc
+description: Helm chart for Qdrant vector database service in the Document RAG AI chatbot stack
+type: application
+version: "1.0.0"
+appVersion: "v1.9.0"
+keywords:
+  - qdrant
+  - vector-db
+  - ai
+

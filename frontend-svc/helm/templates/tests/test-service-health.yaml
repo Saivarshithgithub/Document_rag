@@ -1,0 +1,57 @@
+{{- if .Values.tests.enabled }}
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "frontend-svc.fullname" . }}-test-service-health
+  {{- include "frontend-svc.testJobMeta" (dict "ctx" . "weight" "1") | nindent 2 }}
+spec:
+  backoffLimit: 0
+  template:
+    metadata:
+      labels:
+        {{- include "frontend-svc.labels" . | nindent 8 }}
+        app.kubernetes.io/component: test
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: owui-health
+          image: alpine:3
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: CHECK_URL
+              value: {{ printf "http://%s:%d/health" (include "frontend-svc.fullname" .) (int .Values.service.port) | quote }}
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              apk add -q --no-cache curl
+              MAX_TRIES=12; SLEEP_S=5; i=1
+              while [ "$i" -le "$MAX_TRIES" ]; do
+                if curl -fsS --max-time 5 "$CHECK_URL" >/dev/null; then
+                  echo "PASS: Open WebUI /health (attempt $i)"; exit 0
+                fi
+                echo "  attempt $i/$MAX_TRIES: not ready, sleeping ${SLEEP_S}s"
+                i=$((i+1)); sleep "$SLEEP_S"
+              done
+              echo "FAIL: Open WebUI /health never returned 2xx after $MAX_TRIES attempts"
+              exit 1
+        - name: adapter-health
+          image: alpine:3
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: CHECK_URL
+              value: {{ printf "http://%s-adapter:%d/health" (include "frontend-svc.fullname" .) (int .Values.adapter.port) | quote }}
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              apk add -q --no-cache curl
+              MAX_TRIES=12; SLEEP_S=5; i=1
+              while [ "$i" -le "$MAX_TRIES" ]; do
+                if curl -fsS --max-time 5 "$CHECK_URL" >/dev/null; then
+                  echo "PASS: adapter /health (attempt $i)"; exit 0
+                fi
+                echo "  attempt $i/$MAX_TRIES: not ready, sleeping ${SLEEP_S}s"
+                i=$((i+1)); sleep "$SLEEP_S"
+              done
+              echo "FAIL: adapter /health never returned 2xx after $MAX_TRIES attempts"
+              exit 1
+{{- end }}

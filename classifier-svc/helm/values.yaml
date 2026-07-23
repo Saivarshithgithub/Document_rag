@@ -1,0 +1,33 @@
+fullnameOverride: "classifier-svc"
+
+image:
+  repository: document-rag/classifier-svc
+  tag: "latest"
+  pullPolicy: Never
+
+# CronJob schedule — daily at 2am. Set to "0 2 * * *" for production.
+# Use "*/5 * * * *" during initial setup to verify the job runs correctly.
+schedule: "0 2 * * *"
+
+app:
+  ollamaModel: "phi3"
+  pdfInputDir: "/data/pdfs"
+  cachePath: "/data/cache/dataset_cache.json"
+  modelOutputPath: "/models/greeting_classifier.joblib"
+  # Server-side parallel inference slots for Ollama. Must match (or exceed) the
+  # Python client-side CONCURRENCY in config/settings.py - otherwise Ollama
+  # serializes the parallel requests and the asyncio gather is wasted.
+  ollamaNumParallel: "3"
+
+persistence:
+  claimName: classifier-data-pvc
+  storageClass: ""
+  size: 5Gi
+
+resources:
+  requests:
+    cpu: "2000m"
+    memory: "6Gi"
+  limits:
+    cpu: "4000m"
+    memory: "12Gi"

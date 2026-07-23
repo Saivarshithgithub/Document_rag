@@ -1,0 +1,44 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: {{ include "inference-svc.fullname" . }}-test
+  labels:
+    {{- include "inference-svc.labels" . | nindent 4 }}
+  annotations:
+    "helm.sh/hook": test
+    "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded
+spec:
+  restartPolicy: Never
+  containers:
+    - name: test
+      image: curlimages/curl:8.7.1
+      command: ["/bin/sh", "-c"]
+      args:
+        - |
+          set -e
+          BASE="http://{{ include "inference-svc.fullname" . }}.{{ .Release.Namespace }}.svc.cluster.local:{{ .Values.service.port }}"
+
+          echo "==> GET / (root liveness)"
+          curl -sf "$BASE/" | grep '"status".*"ok"'
+          echo "PASS"
+
+          echo "==> GET /health (responds — 200 or 503 acceptable while Ollama loads)"
+          STATUS=$(curl -s -o /dev/null -w "%{http_code}" "$BASE/health")
+          echo "$STATUS" | grep -E "^(200|503)$"
+          echo "PASS: /health returned $STATUS"
+
+          echo "==> POST /api/v1/generate — empty messages list must return 422"
+          curl -s -X POST "$BASE/api/v1/generate" \
+            -H "Content-Type: application/json" \
+            -d '{"messages": []}' \
+            -o /dev/null -w "%{http_code}" | grep "^422$"
+          echo "PASS"
+
+          echo "==> POST /api/v1/generate — missing messages field must return 422"
+          curl -s -X POST "$BASE/api/v1/generate" \
+            -H "Content-Type: application/json" \
+            -d '{}' \
+            -o /dev/null -w "%{http_code}" | grep "^422$"
+          echo "PASS"
+
+          echo "All inference-svc helm tests passed."

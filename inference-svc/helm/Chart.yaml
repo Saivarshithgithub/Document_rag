@@ -1,0 +1,11 @@
+apiVersion: v2
+name: inference-svc
+description: Helm chart for Ollama-based LLM inference engine in the Document RAG AI chatbot stack
+type: application
+version: "1.0.0"
+appVersion: "0.1.44"
+keywords:
+  - ollama
+  - llm
+  - inference
+  - ai

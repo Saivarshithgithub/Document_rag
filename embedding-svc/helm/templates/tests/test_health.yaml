@@ -1,0 +1,26 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: "{{ include "embedding-svc.fullname" . }}-test-healthcheck"
+  labels:
+    {{- include "embedding-svc.labels" . | nindent 4 }}
+  annotations:
+    "helm.sh/hook": test
+    "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded
+spec:
+  containers:
+    - name: healthcheck-test
+      image: curlimages/curl:latest
+      command: ["/bin/sh", "-c"]
+      args:
+        - |
+          echo "Connecting to the Embedding Service health endpoint..."
+          STATUS_CODE=$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 http://{{ include "embedding-svc.fullname" . }}.{{ .Release.Namespace }}.svc.cluster.local:8000/api/v1/health)
+
+          if [ "$STATUS_CODE" -eq 200 ]; then
+            echo "Core API framework is operational (Status: $STATUS_CODE)."
+          else
+            echo "API framework failed to respond healthily (Status: $STATUS_CODE)."
+            exit 1
+          fi
+  restartPolicy: Never

@@ -1,0 +1,50 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: "{{ include "embedding-svc.fullname" . }}-test-chunking"
+  labels:
+    {{- include "embedding-svc.labels" . | nindent 4 }}
+  annotations:
+    "helm.sh/hook": test
+    "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded
+spec:
+  restartPolicy: Never
+  containers:
+    - name: test-chunking
+      image: python:3.11-slim
+      command:
+        - python
+        - -c
+        - |
+          def chunk_text(text, chunk_size=1000, overlap=200):
+              chunks = []
+              for i in range(0, len(text), chunk_size - overlap):
+                  chunks.append(text[i:i + chunk_size])
+              return chunks
+
+          # Case 1: short text stays as one chunk
+          result = chunk_text("hello world", chunk_size=1000, overlap=200)
+          assert len(result) == 1, f"Expected 1 chunk, got {len(result)}"
+          assert result[0] == "hello world"
+          print("PASS: short text = single chunk")
+
+          # Case 2: long text produces overlapping chunks
+          text = "x" * 2000
+          result = chunk_text(text, chunk_size=1000, overlap=200)
+          assert len(result) == 3, f"Expected 3 chunks, got {len(result)}"
+          assert result[0][800:] == result[1][:200], "Overlap region mismatch"
+          print("PASS: long text produces overlapping chunks")
+
+          # Case 3: empty string returns empty list
+          result = chunk_text("", chunk_size=1000, overlap=200)
+          assert result == [], f"Expected [], got {result}"
+          print("PASS: empty text returns empty list")
+
+          # Case 4: text exactly equal to step size (chunk_size - overlap) = single chunk
+          text = "y" * 800
+          result = chunk_text(text, chunk_size=1000, overlap=200)
+          assert len(result) == 1
+          assert len(result[0]) == 800
+          print("PASS: text == chunk_size returns one full chunk")
+
+          print("All chunking tests passed")

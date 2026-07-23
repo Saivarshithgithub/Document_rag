@@ -1,0 +1,52 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "frontend-svc.fullname" . }}-adapter
+  labels:
+    app: {{ include "frontend-svc.fullname" . }}-adapter
+    {{- include "frontend-svc.labels" . | nindent 4 }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: {{ include "frontend-svc.fullname" . }}-adapter
+  template:
+    metadata:
+      labels:
+        app: {{ include "frontend-svc.fullname" . }}-adapter
+    spec:
+      containers:
+        - name: adapter
+          image: "{{ .Values.adapter.image.repository }}:{{ .Values.adapter.image.tag }}"
+          imagePullPolicy: {{ .Values.adapter.image.pullPolicy }}
+          ports:
+            - containerPort: {{ .Values.adapter.port }}
+              protocol: TCP
+          env:
+            - name: ORCHESTRATOR_URL
+              value: {{ .Values.adapter.orchestratorUrl | quote }}
+            - name: ORCHESTRATOR_ENDPOINT
+              value: {{ .Values.adapter.orchestratorEndpoint | quote }}
+            - name: MOCK_MODE
+              value: {{ .Values.adapter.mockMode | quote }}
+            - name: LOG_LEVEL
+              value: {{ .Values.adapter.logLevel | default "INFO" | quote }}
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: {{ .Values.adapter.port }}
+            initialDelaySeconds: 10
+            periodSeconds: 15
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: {{ .Values.adapter.port }}
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "300m"
+              memory: "256Mi"

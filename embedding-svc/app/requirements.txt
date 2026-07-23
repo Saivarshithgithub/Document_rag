@@ -1,0 +1,16 @@
+torch --extra-index-url https://download.pytorch.org/whl/cpu
+sentence-transformers==2.7.0
+numpy==1.26.4
+pypdf==6.10.2
+fastapi==0.111.0
+uvicorn[standard]==0.29.0
+qdrant-client==1.11.3
+fastembed==0.3.6
+python-dotenv==1.0.1
+httpx==0.27.0
+pydantic==2.7.4
+pydantic-settings==2.2.1
+filelock==3.29.0
+einops==0.8.2
+
+

@@ -1,0 +1,11 @@
+apiVersion: v2
+name: embedding-svc
+description: Helm chart for the Document RAG Embedding Service — generates and stores document embeddings
+type: application
+version: "1.0.0"
+appVersion: "1.0.0"
+keywords:
+  - embedding
+  - qdrant
+  - nlp
+  - ai

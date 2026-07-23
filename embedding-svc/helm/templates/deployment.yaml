@@ -1,0 +1,76 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "embedding-svc.fullname" . }}
+  labels:
+    {{- include "embedding-svc.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "embedding-svc.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "embedding-svc.selectorLabels" . | nindent 8 }}
+    spec:
+     
+      initContainers:
+        - name: init-qdrant
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command: ["python", "-m", "services.init_db"]
+          env:
+            - name: QDRANT_HOST
+              value: "qdrant-svc"
+            - name: QDRANT_PORT
+              value: "6333"
+            - name: QDRANT__SERVICE__API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: qdrant-auth
+                  key: api-key
+          envFrom:
+            - configMapRef:
+                name: {{ include "embedding-svc.fullname" . }}-config
+      containers:
+        - name: embedding-svc
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: 8000
+              protocol: TCP
+          volumeMounts:
+            - name: storage-volume
+              mountPath: /data
+          env:
+            - name: PROCESSED_PATH
+              value: "/data/processed" 
+            - name: QDRANT_HOST
+              value: "qdrant-svc"
+            - name: QDRANT_PORT
+              value: "6333"
+            - name: QDRANT__SERVICE__API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: qdrant-auth
+                  key: api-key
+          livenessProbe:
+            httpGet:
+              path: /api/v1/health
+              port: 8000
+            initialDelaySeconds: 60
+            periodSeconds: 15
+          readinessProbe:
+            httpGet:
+              path: /api/v1/health
+              port: 8000
+            initialDelaySeconds: 60
+            periodSeconds: 5
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+      volumes:
+        - name: storage-volume
+          persistentVolumeClaim:
+            claimName: embedding-data-pvc

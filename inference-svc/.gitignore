@@ -1,0 +1,16 @@
+# Python bytecode
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Pytest / test cache
+.pytest_cache/
+
+# Environment / secrets
+.env
+*.env
+
+# Virtual environments
+.venv/
+venv/
+env/

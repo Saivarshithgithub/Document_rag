@@ -1,0 +1,11 @@
+apiVersion: v2
+name: frontend-svc
+description: Helm chart for Open WebUI frontend in the Document RAG AI chatbot stack
+type: application
+version: "1.0.0"
+appVersion: "0.9.2"  
+keywords:
+  - open-webui
+  - frontend
+  - chat
+  - ui

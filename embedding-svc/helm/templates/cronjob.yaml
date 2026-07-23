@@ -1,0 +1,38 @@
+{{- if .Values.docPullCron.enabled }}
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ include "embedding-svc.fullname" . }}-doc-pull
+spec:
+  schedule: {{ .Values.docPullCron.schedule | quote }}
+  concurrencyPolicy: {{ .Values.docPullCron.concurrencyPolicy }}
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: doc-pull
+              image: "{{ .Values.docPullCron.image.repository }}:{{ .Values.docPullCron.image.tag }}"
+              imagePullPolicy: {{ .Values.docPullCron.image.pullPolicy }}
+              command: ["python", "-m", "scripts.document_parser"]
+              volumeMounts:
+                - name: storage-volume
+                  mountPath: /data
+              env:
+                - name: QDRANT__SERVICE__API_KEY
+                  valueFrom:
+                    secretKeyRef:
+                      name: qdrant-auth
+                      key: api-key
+                - name: TRANSFORMERS_OFFLINE
+                  value: "1"
+                - name: HF_HUB_OFFLINE
+                  value: "1"
+              resources:
+                {{- toYaml .Values.docPullCron.resources | nindent 16 }}
+          volumes:
+            - name: storage-volume
+              persistentVolumeClaim:
+                claimName: {{ .Values.persistence.claimName }}
+{{- end }}

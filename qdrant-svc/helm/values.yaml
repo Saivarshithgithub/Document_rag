@@ -1,0 +1,47 @@
+replicaCount: 1
+
+image:
+  repository: qdrant/qdrant
+  tag: "v1.11.3"
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  httpPort: 6333
+  grpcPort: 6334
+
+persistence:
+  enabled: true
+  storageClass: ""
+  accessMode: ReadWriteOnce
+  size: 10Gi
+
+auth:
+  secretName: qdrant-auth
+  secretKey: api-key
+
+test:
+  requiredCollection: document_rag_docs
+
+apiKeyGenerator:
+  image:
+    repository: bitnami/kubectl
+    tag: "latest"
+    
+
+
+resources:
+  requests:
+    cpu: "1000m"
+    memory: "2Gi"  
+  limits:
+    cpu: "2000m"
+    memory: "4Gi"  
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
+
+
+
+

@@ -1,0 +1,41 @@
+apiVersion: v2
+name: document-rag-deploy
+description: Parent Helm chart for the full Document RAG AI chatbot stack — deploys all microservices
+type: application
+version: "1.0.0"
+appVersion: "1.0.0"
+keywords:
+  - document-rag
+  - ai
+  - chatbot
+  - rag
+dependencies:
+  - name: qdrant-svc
+    version: "1.0.0"
+    repository: "file://../../qdrant-svc/helm"
+    condition: qdrant-svc.enabled
+
+  - name: embedding-svc
+    version: "1.0.0"
+    repository: "file://../../embedding-svc/helm"
+    condition: embedding-svc.enabled
+
+  - name: inference-svc
+    version: "1.0.0"
+    repository: "file://../../inference-svc/helm"
+    condition: inference-svc.enabled
+
+  - name: classifier-svc
+    version: "1.0.0"
+    repository: "file://../../classifier-svc/helm"
+    condition: classifier-svc.enabled
+
+  - name: orchestrator-svc
+    version: "1.0.0"
+    repository: "file://../../orchestrator-svc/helm"
+    condition: orchestrator-svc.enabled
+
+  - name: frontend-svc
+    version: "1.0.0"
+    repository: "file://../../frontend-svc/helm"
+    condition: frontend-svc.enabled

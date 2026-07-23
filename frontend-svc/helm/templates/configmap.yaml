@@ -1,0 +1,117 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "frontend-svc.fullname" . }}-config
+  labels:
+    {{- include "frontend-svc.labels" . | nindent 4 }}
+data:
+  # ── Security & Headers ──
+  ENABLE_FORWARD_USER_INFO_HEADERS: "true"
+
+  # ── Backend (Point to our custom Adapter) ──
+  OPENAI_API_BASE_URL: "http://{{ include "frontend-svc.fullname" . }}-adapter:8001/v1"
+  OPENAI_API_KEY: "dummy-key"
+  OLLAMA_BASE_URL: ""
+  ENABLE_OLLAMA_API: "false"
+  ENABLE_AZURE_OPENAI_API: "false"
+
+  # ── Model lock ──
+  DEFAULT_MODELS: "auto"
+  ENABLE_MODEL_FILTER: "false"
+  MODEL_FILTER_LIST: "auto"
+
+  # ── Branding ──
+  # No custom logo overlay; Open WebUI uses its stock icons/splash.
+  # WEBUI_NAME only sets the app display name (text), not any logo asset.
+  WEBUI_NAME: "Document RAG"
+
+  # ── Auth ──
+  WEBUI_AUTH: "false"
+  ENABLE_SIGNUP: "false"
+  ENABLE_OAUTH_SIGNUP: "false"
+  ENABLE_LDAP: "false"
+  ENABLE_API_KEY: "false"
+  DEFAULT_USER_ROLE: "admin"
+  WEBUI_ADMIN_NAME: "User"
+  BYPASS_MODEL_ACCESS_CONTROL: "true"
+  JWT_EXPIRES_IN: "-1"
+  ENABLE_VERSION_UPDATE_CHECK: "false"
+
+  # ── Generation tasks — all disabled ──
+  ENABLE_SEARCH_QUERY_GENERATION: "false"
+  ENABLE_TAGS_GENERATION: "false"
+  ENABLE_CHAT_TAGS_GENERATION: "false"
+
+  # ── Audio off ──
+  ENABLE_AUDIO_INPUT: "false"
+  ENABLE_AUDIO_OUTPUT: "false"
+
+  # ── Files / RAG off ──
+  ENABLE_FILE_UPLOAD: "false"
+  ENABLE_IMAGE_UPLOAD: "false"
+  ENABLE_VIDEO_UPLOAD: "false"
+  ENABLE_RAG: "false"
+  ENABLE_RAG_WEB_SEARCH: "false"
+  ENABLE_IMAGE_GENERATION: "false"
+
+  # ── UI features off ──
+  ENABLE_CHAT_FOLDERS: "false"
+  ENABLE_ARENA_CHAT: "false"
+  ENABLE_TEMPORARY_CHAT: "false"
+  ENABLE_CHANNELS: "false"
+  ENABLE_NOTES: "false"
+  ENABLE_WORKSPACES: "false"
+  ENABLE_SETTINGS_PAGE: "false"
+  ENABLE_PROFILE_PAGE: "false"
+  ENABLE_SUGGESTIONS: "false"
+  ENABLE_ONBOARDING: "false"
+  ENABLE_WELCOME_BANNER: "false"
+  ENABLE_USER_STATUS: "false"
+  ENABLE_USER_PRESENCE_INDICATOR: "false"
+  ENABLE_TYPING_INDICATOR: "false"
+  ENABLE_EASTER_EGGS: "false"
+  ENABLE_MULTI_MODAL: "false"
+  ENABLE_CHAT_SHARE: "false"
+  ENABLE_ADMIN_EXPORT: "false"
+
+  # ── Tools / code off ──
+  ENABLE_CODE_EXECUTION: "false"
+  ENABLE_CODE_INTERPRETER: "false"
+  ENABLE_TOOLS: "false"
+  ENABLE_MCP: "false"
+  ENABLE_TOOL_SERVERS: "false"
+  ENABLE_FUNCTIONS: "false"
+  ENABLE_PIPELINES: "false"
+  ENABLE_EVALUATION: "false"
+  ENABLE_EVALUATION_ARENA_MODELS: "false"
+  ENABLE_PLAYGROUND: "false"
+  ENABLE_ASSISTANTS: "false"
+  ENABLE_MODEL_BUILDER: "false"
+  ENABLE_PERSONALIZATION: "false"
+  ENABLE_TASKS: "false"
+  ENABLE_BATCH_JOBS: "false"
+  ENABLE_PROMPT_LIBRARY: "false"
+
+  # ── External integrations off ──
+  ENABLE_YOUTUBE_LOADER: "false"
+  ENABLE_GOOGLE_DRIVE_INTEGRATION: "false"
+  ENABLE_SLACK_INTEGRATION: "false"
+  ENABLE_DISCORD_INTEGRATION: "false"
+  ENABLE_USER_WEBHOOKS: "false"
+  ENABLE_WEBHOOKS: "false"
+  ENABLE_PIP_INSTALL_FRONTMATTER_REQUIREMENTS: "false"
+
+  # ── Telemetry off ──
+  ENABLE_TELEMETRY: "false"
+  ENABLE_COMMUNITY_SHARING: "false"
+  ENABLE_COMMUNITY_SHARING_INTEGRATION: "false"
+  SCARF_NO_ANALYTICS: "true"
+  DO_NOT_TRACK: "true"
+
+  # ── Offline ──
+  OFFLINE_MODE: "true"
+  HF_HUB_OFFLINE: "1"
+  TRANSFORMERS_OFFLINE: "1"
+
+  # ── Data ──
+  DATA_DIR: "/app/backend/data"

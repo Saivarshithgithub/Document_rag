@@ -1,0 +1,6 @@
+*.pdf
+*.joblib
+dataset_cache.json
+__pycache__/
+*.pyc
+.env

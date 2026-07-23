@@ -1,0 +1,64 @@
+replicaCount: 1
+
+image:
+  repository: document-rag/embedding-svc
+  tag: "latest"
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 8000
+
+env:
+  qdrant_host: "qdrant-svc"
+  qdrant_port: "6333"
+  qdrant_collection: "document_rag_docs"
+  embedding_model: "nomic-ai/nomic-embed-text-v1.5"
+  qdrant_api_key: "QDRANT__SERVICE__API_KEY"
+  qdrant_vector_size: 768
+  qdrant_vector_distance: "cosine"
+  qdrant_dense_vector_name: "dense"
+  qdrant_sparse_vector_name: "bm25"
+  # Flip to "true" for the one-shot destructive migration from the legacy
+  # unnamed-dense-only collection, then flip back to "false" to prevent future
+  # accidental data loss.
+  qdrant_allow_recreate: "false"
+  bm25_model_name: "Qdrant/bm25"
+  chunk_size: "1000"
+  chunk_overlap: "200"
+
+persistence:
+  enabled: true
+  claimName: embedding-data-pvc
+  mountPath: /data
+  accessMode: ReadWriteOnce 
+  size: 2Gi
+
+resources:
+  requests:
+    cpu: "1000m"
+    memory: " 2Gi"
+  limits:
+    cpu: "2000m"
+    memory: "4Gi"
+
+
+docPullCron:
+  enabled: true
+  schedule: "*/5 * * * *"
+  concurrencyPolicy: Forbid
+  image:
+    repository: document-rag/embedding-svc
+    tag: "latest"
+    pullPolicy: IfNotPresent
+  resources:
+    requests:
+      cpu: "3000m"
+      memory: "4Gi" 
+    limits:
+      cpu: "10000m"
+      memory: "6Gi"   
+
+nodeSelector: {}
+tolerations: []
+affinity: {}

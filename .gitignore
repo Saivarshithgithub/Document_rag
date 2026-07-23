@@ -1,0 +1,41 @@
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# ---- Virtual environments ----
+.venv/
+venv/
+env/
+ENV/
+
+# ---- Secrets / local env ----
+.env
+.env.*
+*.local
+
+# ---- Helm ----
+# Downloaded chart dependencies and packaged charts
+**/charts/*.tgz
+**/Chart.lock
+**/charts/
+
+# ---- Docker / image bundles ----
+*.tar
+*.tar.gz
+
+# ---- Editor / OS ----
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# ---- Claude Code local session data ----
+.claude/

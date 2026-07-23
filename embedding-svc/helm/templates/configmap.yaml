@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "embedding-svc.fullname" . }}-config
+  labels:
+    {{- include "embedding-svc.labels" . | nindent 4 }}
+data:
+  QDRANT_HOST: {{ .Values.env.qdrant_host | quote }}
+  QDRANT_PORT: {{ .Values.env.qdrant_port | quote }}
+  QDRANT_COLLECTION: {{ .Values.env.qdrant_collection | quote }}
+  EMBEDDING_MODEL: {{ .Values.env.embedding_model | quote }}
+  QDRANT_DENSE_VECTOR_NAME: {{ .Values.env.qdrant_dense_vector_name | quote }}
+  QDRANT_SPARSE_VECTOR_NAME: {{ .Values.env.qdrant_sparse_vector_name | quote }}
+  QDRANT_ALLOW_RECREATE: {{ .Values.env.qdrant_allow_recreate | quote }}
+  BM25_MODEL_NAME: {{ .Values.env.bm25_model_name | quote }}
+  CHUNK_SIZE: {{ .Values.env.chunk_size | quote }}
+  CHUNK_OVERLAP: {{ .Values.env.chunk_overlap | quote }}

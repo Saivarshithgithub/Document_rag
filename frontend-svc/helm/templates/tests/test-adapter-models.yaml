@@ -1,0 +1,55 @@
+{{- if .Values.tests.enabled }}
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "frontend-svc.fullname" . }}-test-adapter-models
+  {{- include "frontend-svc.testJobMeta" (dict "ctx" . "weight" "3") | nindent 2 }}
+spec:
+  backoffLimit: 0
+  template:
+    metadata:
+      labels:
+        {{- include "frontend-svc.labels" . | nindent 8 }}
+        app.kubernetes.io/component: test
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: models-available
+          image: alpine:3
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: MODELS_URL
+              value: {{ printf "http://%s-adapter:%d/v1/models" (include "frontend-svc.fullname" .) (int .Values.adapter.port) | quote }}
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              apk add -q --no-cache curl jq
+              echo "==> GET $MODELS_URL"
+              body=$(curl -fsS --max-time 10 "$MODELS_URL") || {
+                echo "FAIL: /v1/models request failed"; exit 1
+              }
+              echo "$body" | jq -e '.object == "list"' > /dev/null \
+                || { echo "FAIL: response.object != \"list\""; exit 1; }
+              echo "$body" | jq -e '(.data | length) > 0' > /dev/null \
+                || { echo "FAIL: response.data array is empty"; exit 1; }
+              echo "PASS: /v1/models returned object=list with entries"
+        - name: models-shape
+          image: alpine:3
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: MODELS_URL
+              value: {{ printf "http://%s-adapter:%d/v1/models" (include "frontend-svc.fullname" .) (int .Values.adapter.port) | quote }}
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              apk add -q --no-cache curl jq
+              echo "==> GET $MODELS_URL (shape check)"
+              body=$(curl -fsS --max-time 10 "$MODELS_URL") || {
+                echo "FAIL: /v1/models request failed"; exit 1
+              }
+              echo "$body" | jq -e '.data[0].id == "auto"' > /dev/null \
+                || { echo "FAIL: data[0].id != \"auto\""; exit 1; }
+              echo "$body" | jq -e '.data[0].owned_by == "document-rag"' > /dev/null \
+                || { echo "FAIL: data[0].owned_by != \"document-rag\""; exit 1; }
+              echo "PASS: /v1/models data[0] shape valid (id=auto, owned_by=document-rag)"
+{{- end }}

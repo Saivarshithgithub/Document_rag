@@ -1,0 +1,11 @@
+apiVersion: v2
+name: classifier-svc
+description: Helm chart for the Document RAG multi-class intent classifier training job
+type: application
+version: "1.0.0"
+appVersion: "1.0.0"
+keywords:
+  - classifier
+  - nlp
+  - intent
+  - ai

@@ -1,0 +1,198 @@
+# ============================================================
+# Document RAG — top-level values for the parent deployment chart
+# Each section maps to the corresponding sub-chart.
+# ============================================================
+
+qdrant-svc:
+  fullnameOverride: "qdrant-svc"
+  enabled: true
+  replicaCount: 1
+  service:
+    httpPort: 6333
+    grpcPort: 6334
+  persistence:
+    enabled: true
+    size: 10Gi
+  resources:
+    requests:
+      cpu: "250m"
+      memory: "512Mi"
+    limits:
+      cpu: "1000m"
+      memory: "2Gi"
+
+embedding-svc:
+  fullnameOverride: "embedding-svc"
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: document-rag/embedding-svc
+    tag: "latest"
+  service:
+    port: 8000
+  env:
+    qdrant_host: "qdrant-svc" 
+    qdrant_port: "6333"
+    qdrant_collection: "document_rag_docs"
+    embedding_model: "nomic-ai/nomic-embed-text-v1.5"
+  docPullCron:
+    enabled: true
+    schedule: "*/5 * * * *"
+  resources:
+    requests:
+      cpu: "250m"
+      memory: "512Mi"
+    limits:
+      cpu: "1000m"
+      memory: "2Gi"
+
+inference-svc:
+  enabled: true
+  fullnameOverride: "inference-svc"
+  replicaCount: 2
+  image:
+    repository: document-rag/inference-svc
+    tag: "latest"
+    pullPolicy: Never
+  service:
+    type: ClusterIP
+    port: 8000
+  app:
+    ollamaBaseUrl: "http://localhost:11434"
+    ollamaModel: "qwen2.5:3b"
+    ollamaTimeoutSeconds: "600"
+    ollamaNumParallel: "3"
+    logLevel: "INFO"
+  persistence:
+    enabled: false
+    storageClass: ""
+    accessMode: ReadWriteOnce
+    size: 50Gi
+  gpu:
+    enabled: false
+    count: 1
+  resources:
+    requests:
+      cpu: "1000m"
+      memory: "4Gi"
+    limits:
+      cpu: "4000m"
+      memory: "16Gi"
+
+classifier-svc:
+  enabled: true
+  fullnameOverride: "classifier-svc"
+  image:
+    repository: document-rag/classifier-svc
+    tag: "latest"
+    pullPolicy: Never
+  schedule: "0 2 * * *"
+  app:
+    ollamaModel: "phi3"
+    pdfInputDir: "/data/pdfs"
+    cachePath: "/data/cache/dataset_cache.json"
+    modelOutputPath: "/models/greeting_classifier.joblib"
+    ollamaNumParallel: "3"
+  persistence:
+    claimName: classifier-data-pvc
+    storageClass: ""
+    size: 5Gi
+  resources:
+    requests:
+      cpu: "2000m"
+      memory: "6Gi"
+    limits:
+      cpu: "4000m"
+      memory: "12Gi"
+
+orchestrator-svc:
+  enabled: true
+  fullnameOverride: "orchestrator-svc"
+  replicaCount: 1
+  image:
+    repository: document-rag/orchestrator-svc
+    tag: "latest"
+    pullPolicy: Never
+  service:
+    type: ClusterIP
+    port: 8000
+  env:
+    embeddingSvcHost: "embedding-svc"
+    embeddingSvcPort: "8000"
+    embeddingTimeoutSeconds: "30"
+    searchPath: "/api/v1/search-knowledge-base"
+    knowledgeBaseTopK: "3"
+    minRelevanceScore: "0.60"
+    inferenceSvcHost: "inference-svc"
+    inferenceSvcPort: "8000"
+    inferenceSvcGeneratePath: "/api/v1/generate"
+    inferenceTimeoutSeconds: "600"
+    ragHistoryTurns: "1"
+    historyOnlyMaxTurns: "10"
+    logLevel: "INFO"
+    classifierModelPath: "/models/greeting_classifier.joblib"
+    classifierConfidenceThreshold: "0.45"
+    classifierReloadIntervalSeconds: "10"
+  classifier:
+    pvcClaimName: "classifier-data-pvc"
+  resources:
+    requests:
+      cpu: "250m"
+      memory: "256Mi"
+    limits:
+      cpu: "1000m"
+      memory: "1Gi"
+
+frontend-svc:
+  enabled: true
+  fullnameOverride: "frontend-svc"
+  replicaCount: 1
+
+  image:
+    repository: document-rag/openwebui
+    tag: "0.9.2"
+    pullPolicy: Never
+
+  service:
+    type: ClusterIP
+    port: 8080
+    targetPort: 8080
+
+  ingress:
+    enabled: true
+    className: "nginx"
+    annotations: {}
+    hosts:
+      - host: document-rag.example.com
+        paths:
+          - path: /
+            pathType: Prefix
+    tls: []
+
+  persistence:
+    enabled: true
+    storageClass: ""
+    accessMode: ReadWriteOnce
+    size: 2Gi
+
+  adapter:
+    image:
+      repository: document-rag/adapter
+      tag: "1.0.0"
+      pullPolicy: Never
+    port: 8001
+    logLevel: "INFO"
+    orchestratorUrl: "http://orchestrator-svc:8000"
+    orchestratorEndpoint: "/api/v1/chat"
+    mockMode: "false"
+
+  resources:
+    requests:
+      cpu: "250m"
+      memory: "512Mi"
+    limits:
+      cpu: "1000m"
+      memory: "1Gi"
+
+  tests:
+    enabled: true

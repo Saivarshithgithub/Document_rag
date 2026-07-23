@@ -1,0 +1,61 @@
+{{- if .Values.tests.enabled }}
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "frontend-svc.fullname" . }}-test-chat-mock
+  {{- include "frontend-svc.testJobMeta" (dict "ctx" . "weight" "4") | nindent 2 }}
+spec:
+  backoffLimit: 0
+  template:
+    metadata:
+      labels:
+        {{- include "frontend-svc.labels" . | nindent 8 }}
+        app.kubernetes.io/component: test
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: chat-reject-empty
+          image: alpine:3
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: CHAT_URL
+              value: {{ printf "http://%s-adapter:%d/v1/chat/completions" (include "frontend-svc.fullname" .) (int .Values.adapter.port) | quote }}
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              apk add -q --no-cache curl
+              echo "==> negative path: empty messages must be rejected with 400"
+              code=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$CHAT_URL" \
+                -H 'Content-Type: application/json' \
+                -d '{"model":"auto","messages":[],"stream":false}')
+              if [ "$code" != "400" ]; then
+                echo "FAIL: expected 400 for empty messages, got $code"; exit 1
+              fi
+              echo "PASS: empty messages -> 400"
+        - name: chat-success
+          image: alpine:3
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: CHAT_URL
+              value: {{ printf "http://%s-adapter:%d/v1/chat/completions" (include "frontend-svc.fullname" .) (int .Values.adapter.port) | quote }}
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              apk add -q --no-cache curl jq
+              echo "==> happy path: valid message must return 200 with content"
+              body=$(curl -fsS --max-time 30 -X POST "$CHAT_URL" \
+                -H 'Content-Type: application/json' \
+                -H 'x-openwebui-chat-id: helm-test-chat' \
+                -H 'x-openwebui-user-id: helm-test-user' \
+                -H 'x-openwebui-message-id: helm-test-msg' \
+                -d '{"model":"auto","messages":[{"role":"user","content":"helm test smoke"}],"stream":false}') || {
+                  echo "FAIL: /v1/chat/completions request failed"; exit 1
+              }
+              echo "$body" | jq -e '.object == "chat.completion"' > /dev/null \
+                || { echo "FAIL: response.object != chat.completion"; echo "$body"; exit 1; }
+              content=$(echo "$body" | jq -r '.choices[0].message.content')
+              if [ -z "$content" ] || [ "$content" = "null" ]; then
+                echo "FAIL: choices[0].message.content was empty"; echo "$body"; exit 1
+              fi
+              echo "PASS: 200 with content"; echo "$content" | head -c 200; echo
+{{- end }}

@@ -1,0 +1,51 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ include "classifier-svc.fullname" . }}
+  labels:
+    {{- include "classifier-svc.labels" . | nindent 4 }}
+spec:
+  schedule: {{ .Values.schedule | quote }}
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          labels:
+            {{- include "classifier-svc.labels" . | nindent 12 }}
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: classifier-svc
+              image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+              imagePullPolicy: {{ .Values.image.pullPolicy }}
+              env:
+                - name: OLLAMA_MODEL
+                  value: {{ .Values.app.ollamaModel | quote }}
+                - name: PDF_INPUT_DIR
+                  value: {{ .Values.app.pdfInputDir | quote }}
+                - name: CACHE_PATH
+                  value: {{ .Values.app.cachePath | quote }}
+                - name: MODEL_OUTPUT_PATH
+                  value: {{ .Values.app.modelOutputPath | quote }}
+                - name: OLLAMA_NO_CLOUD
+                  value: "true"
+                - name: OLLAMA_NOPRUNE
+                  value: "true"
+                - name: OLLAMA_KEEP_ALIVE
+                  value: "-1"
+                - name: OLLAMA_NUM_PARALLEL
+                  value: {{ .Values.app.ollamaNumParallel | quote }}
+              volumeMounts:
+                - name: classifier-data
+                  mountPath: /data
+                  subPath: data
+                - name: classifier-data
+                  mountPath: /models
+                  subPath: models
+              resources:
+                {{- toYaml .Values.resources | nindent 16 }}
+          volumes:
+            - name: classifier-data
+              persistentVolumeClaim:
+                claimName: {{ .Values.persistence.claimName }}

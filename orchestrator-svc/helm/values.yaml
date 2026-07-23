@@ -1,0 +1,49 @@
+replicaCount: 1
+
+fullnameOverride: "orchestrator-svc"
+
+image:
+  repository: document-rag/orchestrator-svc
+  tag: "latest"
+  pullPolicy: Never
+
+service:
+  type: ClusterIP
+  port: 8000
+
+env:
+  embeddingSvcHost: "embedding-svc"
+  embeddingSvcPort: "8000"
+  embeddingTimeoutSeconds: "30"
+  searchPath: "/api/v1/search-knowledge-base"
+  knowledgeBaseTopK: "3"
+  minRelevanceScore: "0.60"
+  inferenceSvcHost: "inference-svc"
+  inferenceSvcPort: "8000"
+  inferenceSvcGeneratePath: "/api/v1/generate"
+  inferenceTimeoutSeconds: "600"
+  ragHistoryTurns: "1"
+  historyOnlyMaxTurns: "10"
+  logLevel: "INFO"
+  classifierModelPath: "/models/greeting_classifier.joblib"
+  classifierConfidenceThreshold: "0.45"
+  # Polling interval (seconds) for the in-process model reload watcher.
+  # New model artifacts written by classifier-svc are picked up within this window
+  # with no pod restart. Lower = faster updates, slightly more disk stat() calls.
+  classifierReloadIntervalSeconds: "10"
+
+# PVC created by classifier-svc helm chart, mounted read-only for model access
+classifier:
+  pvcClaimName: "classifier-data-pvc"
+
+resources:
+  requests:
+    cpu: "250m"
+    memory: "256Mi"
+  limits:
+    cpu: "1000m"
+    memory: "1Gi"
+
+nodeSelector: {}
+tolerations: []
+affinity: {}

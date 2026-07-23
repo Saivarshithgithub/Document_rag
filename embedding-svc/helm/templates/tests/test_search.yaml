@@ -1,0 +1,52 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: "{{ include "embedding-svc.fullname" . }}-test-search"
+  labels:
+    {{- include "embedding-svc.labels" . | nindent 4 }}
+  annotations:
+    "helm.sh/hook": test
+    "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded
+spec:
+  restartPolicy: Never
+  containers:
+    - name: test-search
+      image: curlimages/curl:latest
+      command:
+        - sh
+        - -c
+        - |
+          RESPONSE=$(curl -s -o /tmp/response.json -w "%{http_code}" \
+            -X POST \
+            -H "Content-Type: application/json" \
+            -d '{"text":"test query","top_k":1,"min_score":0.0}' \
+            http://{{ include "embedding-svc.fullname" . }}.{{ .Release.Namespace }}.svc.cluster.local:{{ .Values.service.port }}/api/v1/search-knowledge-base)
+
+          echo "HTTP status: $RESPONSE"
+          [ "$RESPONSE" = "200" ] || { echo "FAIL: expected 200, got $RESPONSE"; cat /tmp/response.json; exit 1; }
+
+          grep -q '"status":"success"' /tmp/response.json || { echo "FAIL: response missing success status"; cat /tmp/response.json; exit 1; }
+
+          echo "PASS: search returned 200 with valid response"
+
+          # Case 2: empty text should return 400
+          STATUS=$(curl -s -o /tmp/bad_response.json -w "%{http_code}" \
+            -X POST \
+            -H "Content-Type: application/json" \
+            -d '{"text":"","top_k":1,"min_score":0.0}' \
+            http://{{ include "embedding-svc.fullname" . }}.{{ .Release.Namespace }}.svc.cluster.local:{{ .Values.service.port }}/api/v1/search-knowledge-base)
+
+          echo "HTTP status (empty text): $STATUS"
+          [ "$STATUS" = "400" ] || { echo "FAIL: expected 400 for empty text, got $STATUS"; cat /tmp/bad_response.json; exit 1; }
+          echo "PASS: empty text correctly rejected with 400"
+
+          # Case 3: missing text field should return 422
+          STATUS=$(curl -s -o /tmp/missing_response.json -w "%{http_code}" \
+            -X POST \
+            -H "Content-Type: application/json" \
+            -d '{"top_k":1,"min_score":0.0}' \
+            http://{{ include "embedding-svc.fullname" . }}.{{ .Release.Namespace }}.svc.cluster.local:{{ .Values.service.port }}/api/v1/search-knowledge-base)
+
+          echo "HTTP status (missing text): $STATUS"
+          [ "$STATUS" = "422" ] || { echo "FAIL: expected 422 for missing text field, got $STATUS"; cat /tmp/missing_response.json; exit 1; }
+          echo "PASS: missing text field correctly rejected with 422"

@@ -1,0 +1,35 @@
+Document RAG AI Chatbot Stack has been deployed!
+
+Release: {{ .Release.Name }}
+Namespace: {{ .Release.Namespace }}
+
+Services deployed:
+{{- if index .Values "qdrant-svc" "enabled" }}
+  - qdrant-svc       (Qdrant vector DB)  port 6333
+{{- end }}
+{{- if index .Values "embedding-svc" "enabled" }}
+  - embedding-svc    (Embedding service) port 8000
+{{- end }}
+{{- if index .Values "orchestrator-svc" "enabled" }}
+  - orchestrator-svc (Orchestrator)      port 8000
+{{- end }}
+{{- if index .Values "inference-svc" "enabled" }}
+  - inference-svc    (Inference/LLM)     port 8000
+{{- end }}
+{{- if index .Values "classifier-svc" "enabled" }}
+  - classifier-svc   (Intent Classifier) CronJob
+{{- end }}
+{{- if index .Values "frontend-svc" "enabled" }}
+  - frontend-svc     (Open WebUI)        port 8080
+{{- end }}
+
+To access the frontend:
+{{- if index .Values "frontend-svc" "ingress" "enabled" }}
+  Open: http://{{ (index (index .Values "frontend-svc" "ingress" "hosts") 0).host }}
+{{- else }}
+  kubectl port-forward svc/{{ .Release.Name }}-frontend-svc 8080:8080
+  Open: http://localhost:8080
+{{- end }}
+
+For troubleshooting:
+  kubectl get pods -n {{ .Release.Namespace }} -l app.kubernetes.io/instance={{ .Release.Name }}

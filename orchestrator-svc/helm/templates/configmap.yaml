@@ -1,0 +1,23 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "orchestrator-svc.fullname" . }}-config
+  labels:
+    {{- include "orchestrator-svc.labels" . | nindent 4 }}
+data:
+  EMBEDDING_SVC_HOST: {{ .Values.env.embeddingSvcHost | quote }}
+  EMBEDDING_SVC_PORT: {{ .Values.env.embeddingSvcPort | quote }}
+  EMBEDDING_TIMEOUT_SECONDS: {{ .Values.env.embeddingTimeoutSeconds | quote }}
+  SEARCH_PATH: {{ .Values.env.searchPath | quote }}
+  KNOWLEDGE_BASE_TOP_K: {{ .Values.env.knowledgeBaseTopK | quote }}
+  MIN_RELEVANCE_SCORE: {{ .Values.env.minRelevanceScore | quote }}
+  INFERENCE_SVC_HOST: {{ .Values.env.inferenceSvcHost | quote }}
+  INFERENCE_SVC_PORT: {{ .Values.env.inferenceSvcPort | quote }}
+  INFERENCE_SVC_GENERATE_PATH: {{ .Values.env.inferenceSvcGeneratePath | quote }}
+  INFERENCE_TIMEOUT_SECONDS: {{ .Values.env.inferenceTimeoutSeconds | quote }}
+  RAG_HISTORY_TURNS: {{ .Values.env.ragHistoryTurns | quote }}
+  HISTORY_ONLY_MAX_TURNS: {{ .Values.env.historyOnlyMaxTurns | quote }}
+  LOG_LEVEL: {{ .Values.env.logLevel | quote }}
+  CLASSIFIER_MODEL_PATH: {{ .Values.env.classifierModelPath | quote }}
+  CLASSIFIER_CONFIDENCE_THRESHOLD: {{ .Values.env.classifierConfidenceThreshold | quote }}
+  CLASSIFIER_RELOAD_INTERVAL_SECONDS: {{ .Values.env.classifierReloadIntervalSeconds | quote }}

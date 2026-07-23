@@ -1,0 +1,11 @@
+apiVersion: v2
+name: orchestrator-svc
+description: Helm chart for the Document RAG Orchestrator Service — RAG pipeline coordinator
+type: application
+version: "1.0.0"
+appVersion: "1.0.0"
+keywords:
+  - orchestrator
+  - rag
+  - llm
+  - ai

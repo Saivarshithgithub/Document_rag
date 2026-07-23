@@ -1,0 +1,91 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: {{ include "qdrant-svc.fullname" . }}-api-key
+  labels:
+    {{- include "qdrant-svc.labels" . | nindent 4 }}
+    app.kubernetes.io/component: qdrant
+  annotations:
+    "helm.sh/hook": pre-install,pre-upgrade
+    "helm.sh/hook-weight": "-10" 
+    "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: {{ include "qdrant-svc.fullname" . }}-api-key
+  labels:
+    {{- include "qdrant-svc.labels" . | nindent 4 }}
+    app.kubernetes.io/component: qdrant
+  annotations:
+    "helm.sh/hook": pre-install,pre-upgrade
+    "helm.sh/hook-weight": "-10" 
+    "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded
+rules:
+  - apiGroups: [""]
+    resources: ["secrets"]
+    verbs: ["get", "create"]
+  
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: {{ include "qdrant-svc.fullname" . }}-api-key
+  labels:
+    {{- include "qdrant-svc.labels" . | nindent 4 }}
+    app.kubernetes.io/component: qdrant
+  annotations:
+    "helm.sh/hook": pre-install,pre-upgrade
+    "helm.sh/hook-weight": "-10" 
+    "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded
+subjects:
+  - kind: ServiceAccount
+    name: {{ include "qdrant-svc.fullname" . }}-api-key
+roleRef:
+  kind: Role
+  name: {{ include "qdrant-svc.fullname" . }}-api-key
+  apiGroup: rbac.authorization.k8s.io
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "qdrant-svc.fullname" . }}-api-key
+  annotations: 
+    "helm.sh/hook": pre-install,pre-upgrade
+    "helm.sh/hook-weight": "-10"
+    "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded
+spec:
+  ttlSecondsAfterFinished: 300 
+  template:
+    metadata:
+      labels:
+        {{- include "qdrant-svc.labels" . | nindent 8 }}
+        app.kubernetes.io/component: qdrant
+    spec:
+      serviceAccountName: {{ include "qdrant-svc.fullname" . }}-api-key
+      restartPolicy: OnFailure
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1001
+      containers:
+        - name: api-key-generator
+          image: "{{ .Values.apiKeyGenerator.image.repository }}:{{ .Values.apiKeyGenerator.image.tag }}"
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              sleep 5
+              if kubectl get secret qdrant-auth > /dev/null 2>&1; then
+                echo "Secret 'qdrant-auth' already exists."
+              else
+                echo "Generating API Key..."
+                API_KEY=$(openssl rand -base64 32)
+                kubectl create secret generic qdrant-auth --from-literal=api-key="$API_KEY"
+                echo "Secret 'qdrant-auth' created successfully!"
+              fi
+          resources:
+            limits:
+              cpu: 50m
+              memory: 64Mi
+            requests:
+              cpu: 10m
+              memory: 32Mi
