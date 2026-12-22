@@ -7,22 +7,20 @@ A lightweight FastAPI wrapper around [Ollama](https://ollama.com) that provides 
 ## How it fits in the stack
 
 ```mermaid
-flowchart LR
-    User([User]) --> Frontend["Open WebUI<br/>frontend-svc"]
-    Frontend -->|"OpenAI-compatible request"| Adapter["Adapter<br/>frontend-svc-adapter :8001"]
-    Adapter -->|"POST /api/v1/chat"| Orchestrator["orchestrator-svc"]
-    Orchestrator -->|"pre-built messages array"| Inference["inference-svc"]
-    Inference -->|"api/chat"| Ollama["Ollama"]
+graph LR
+    A[User] --> B[frontend-svc]
+    B --> X[frontend-svc-adapter]
+    X --> C[Orchestrator]
+    C -->|pre-built messages array| D[inference-svc]
+    D -->|api/chat| E[Ollama]
 
-    subgraph this["this service"]
-        Inference
-        Ollama
+    subgraph "this service"
+    D
+    E
     end
 
-    classDef inference fill:#4a90d9,color:#fff,stroke:#2c5f8a,stroke-width:2px;
-    classDef ollama fill:#5a9e6f,color:#fff,stroke:#3b6b4a,stroke-width:2px;
-    class Inference inference;
-    class Ollama ollama;
+    style D fill:#4a90d9,color:#fff,stroke:#2c5f8a,stroke-width:2px
+    style E fill:#5a9e6f,color:#fff,stroke:#3b6b4a,stroke-width:2px
 ```
 
 The orchestrator is the sole caller. It sends a pre-built `messages` array; this service forwards it to Ollama and returns the answer.

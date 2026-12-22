@@ -19,34 +19,7 @@ To understand this repository, you need to understand how our two main component
 
 
 **The Request Flow:**
-
-```mermaid
-flowchart LR
-    User([User]) --> WebUI["Open WebUI<br/>frontend-svc :8080"]
-    WebUI -->|"OpenAI-compatible request"| Adapter["Adapter Service<br/>frontend-svc-adapter :8001"]
-    Adapter -->|"POST /api/v1/chat"| Orchestrator["orchestrator-svc :8000"]
-    Orchestrator -->|"POST /api/v1/search-knowledge-base"| Embedding["embedding-svc :8000"]
-    Embedding -->|"hybrid search (dense + BM25)"| Qdrant["qdrant-svc :6333"]
-    Qdrant -.->|"ranked results"| Embedding
-    Embedding -.->|"search results"| Orchestrator
-    Orchestrator -->|"POST /api/v1/generate"| Inference["inference-svc :8000"]
-    Inference -->|"api/chat"| Ollama["local Ollama runtime<br/>localhost:11434"]
-
-    classDef ui fill:#0284c7,color:#fff,stroke:#0369a1,stroke-width:2px;
-    classDef adapter fill:#0d9488,color:#fff,stroke:#0f766e,stroke-width:2px;
-    classDef orchestrator fill:#2563eb,color:#fff,stroke:#1d4ed8,stroke-width:2px;
-    classDef embedding fill:#7c3aed,color:#fff,stroke:#5b21b6,stroke-width:2px;
-    classDef qdrant fill:#0891b2,color:#fff,stroke:#0e7490,stroke-width:2px;
-    classDef inference fill:#059669,color:#fff,stroke:#047857,stroke-width:2px;
-    classDef ollama fill:#5a9e6f,color:#fff,stroke:#3b6b4a,stroke-width:2px;
-    class WebUI ui;
-    class Adapter adapter;
-    class Orchestrator orchestrator;
-    class Embedding embedding;
-    class Qdrant qdrant;
-    class Inference inference;
-    class Ollama ollama;
-```
+`User` ➡️ `Open WebUI` ➡️ `Adapter Service` ➡️ `Orchestrator` ➡️ `LLM`
 
 ---
 

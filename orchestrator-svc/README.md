@@ -7,26 +7,23 @@ The central coordinator of the Document RAG AI chatbot stack. orchestrator-svc i
 ## How it fits in the stack
 
 ```mermaid
-flowchart LR
-    User([User]) --> Frontend["frontend-svc"]
-    Frontend --> Adapter["Adapter<br/>frontend-svc-adapter :8001"]
-    Adapter --> Orchestrator["orchestrator-svc"]
-    Orchestrator -->|"POST /api/v1/search-knowledge-base"| Embedding["embedding-svc"]
-    Embedding --> Qdrant["qdrant-svc"]
-    Orchestrator -->|"POST /api/v1/generate"| Inference["inference-svc"]
-    Classifier["classifier-svc (CronJob)"] <-->|"reads PDFs, writes model"| PVC[("classifier-data-pvc")]
-    PVC -->|"poll + reload (~10 s)"| Orchestrator
+graph LR
+    A[User] --> B[frontend-svc]
+    B --> G[frontend-svc-adapter]
+    G --> C[orchestrator-svc]
+    C -->|POST /api/v1/search-knowledge-base| D[embedding-svc]
+    D --> E[qdrant-svc]
+    E -->|ranked results| D
+    D -->|search response| C
+    C -->|POST /api/v1/generate| F[inference-svc]
 
-    subgraph this["this service"]
-        Orchestrator
+    subgraph "this service"
+    C
     end
 
-    classDef orchestrator fill:#4a90d9,color:#fff,stroke:#2c5f8a,stroke-width:2px;
-    classDef embedding fill:#7b68ee,color:#fff,stroke:#5a4fcf,stroke-width:2px;
-    classDef inference fill:#5a9e6f,color:#fff,stroke:#3b6b4a,stroke-width:2px;
-    class Orchestrator orchestrator;
-    class Embedding embedding;
-    class Inference inference;
+    style C fill:#4a90d9,color:#fff,stroke:#2c5f8a,stroke-width:2px
+    style D fill:#7b68ee,color:#fff,stroke:#5a4fcf,stroke-width:2px
+    style F fill:#5a9e6f,color:#fff,stroke:#3b6b4a,stroke-width:2px
 ```
 
 All routing intelligence lives here: greeting-family intents (greeting / thanks / farewell / how_are_you / identity) are caught before touching the KB (knowledge base) and answered with canned responses, meta-conversational queries with chat history are answered from history alone, and genuine knowledge queries go through retrieval, deduplication, and context assembly before inference is called. Downstream services (embedding-svc and inference-svc) are stateless from the orchestrator's perspective; all session state and routing decisions belong here.
