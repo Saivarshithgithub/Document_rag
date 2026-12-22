@@ -94,7 +94,7 @@ helm test <chart_name> --logs
 ### Test Cases
 
 | Test | Pod suffix | What it validates |
-|------|-----------|-------------------|
+|---|---|---|
 | Secret generation | `-test-secret` | The `qdrant-auth` Kubernetes Secret (holding the API key) exists in the namespace |
 | Authorised access | `-test-authorised` | A request made with the valid API key succeeds and the expected collection is present |
 | Unauthorised access | `-test-unauthorised` | An anonymous request (no API key) is rejected with HTTP `401` |
@@ -114,19 +114,4 @@ Replace `<pod_name>` with the full pod name.
 
 ## Data Flow
 
-```mermaid
-graph LR
-    A[PDF/Source Code Files] --> B[Embedding Service]
-    subgraph "Vectorization"
-    B -->|Generate Vectors| C[Embeddings + Metadata]
-    end
-    C -->|REST/gRPC API| D[Qdrant Service]
-    subgraph "Vector Database"
-    D --> E[(Storage & Indexing)]
-    E -->|Store| F[Points]
-    end
-
-    style B fill:#f9f,stroke:#333,stroke-width:2px
-    style D fill:#bbf,stroke:#333,stroke-width:2px
-    style E fill:#dfd,stroke:#333,stroke-width:2px
-```
+![Qdrant data flow](../docs/diagrams/qdrant-data-flow.svg)

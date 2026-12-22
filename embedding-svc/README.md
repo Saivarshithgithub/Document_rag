@@ -22,12 +22,12 @@ The service processes documents through an automated data pipeline:
 ## Technology Stack
 
 | Component | Technology | Description |
-| :--- | :--- | :--- |
-| **API Framework** | FastAPI (v0.111.0) | High-performance asynchronous REST API framework running on Uvicorn. |
-| **Document Parser** | `pypdf` (v6.10.2) | Python library utilized for reading and extracting raw text from PDF files. |
-| **Embedding Model** | `nomic-ai/nomic-embed-text-v1.5` | High-performance, open-weights text embedding model generating 768-dimensional vectors. |
-| **ML Inference** | `sentence-transformers` & `PyTorch` | Framework for executing the embedding model. CPU execution is capped at 2 threads (`torch.set_num_threads(2)`) to optimize resource allocation. |
-| **Vector Database** | Qdrant (`qdrant-client`) | Remote vector database cluster utilized for storing and querying embeddings using Cosine distance. |
+|---|---|---|
+| API Framework | FastAPI (v0.111.0) | High-performance asynchronous REST API framework running on Uvicorn. |
+| Document Parser | `pypdf` (v6.10.2) | Python library utilized for reading and extracting raw text from PDF files. |
+| Embedding Model | `nomic-ai/nomic-embed-text-v1.5` | High-performance, open-weights text embedding model generating 768-dimensional dense vectors. |
+| ML Inference | `sentence-transformers` and `PyTorch` | Framework for executing the embedding model. CPU execution is capped at 2 threads (`torch.set_num_threads(2)`) to optimize resource allocation. |
+| Vector Database | Qdrant (`qdrant-client`) | Remote vector database where dense vectors use cosine distance, sparse vectors use BM25, and Reciprocal Rank Fusion (RRF) combines both retrieval branches for hybrid search. |
 
 ---
 
@@ -51,10 +51,10 @@ Performs a vector similarity search against the Qdrant knowledge base. Encodes t
   }
   ```
   | Field | Type | Required | Default | Description |
-  | :--- | :--- | :--- | :--- | :--- |
+  |---|---|---|---|---|
   | `text` | `string` | Yes | — | The plain text query to search for. |
   | `top_k` | `integer` | No | `3` | Maximum number of results to return. |
-  | `min_score` | `float` | No | `0.0` | Minimum similarity score threshold to include a result. |
+  | `min_score` | `float` | No | `0.0` | Minimum dense-branch similarity score; sparse results are unfiltered and fused with RRF. |
 
 * **Response:**
   ```json
@@ -81,14 +81,24 @@ Performs a vector similarity search against the Qdrant knowledge base. Encodes t
 System behavior is controlled via environment variables (managed by Pydantic Settings). 
 
 | Variable | Default Value | Description |
-| :--- | :--- | :--- |
+|---|---|---|
 | `APP_NAME` | `embedding-svc` | Service identifier. |
+| `DEBUG` | `false` | Enable debug mode. |
 | `INPUT_PATH` | `/data/inputs` | Absolute path for incoming PDF ingestion. |
 | `PROCESSED_PATH` | `/data/processed` | Absolute path for archived/processed PDFs. |
 | `QDRANT_HOST` | `qdrant-svc` | Hostname/IP of the Qdrant database service. |
 | `QDRANT_PORT` | `6333` | REST API port for Qdrant. |
+| `QDRANT_COLLECTION` | `document_rag_docs` | Qdrant collection storing document chunks. |
 | `QDRANT__SERVICE__API_KEY` | `None` | Authentication key for secure Qdrant clusters. |
+| `QDRANT_VECTOR_SIZE` | `768` | Dense vector dimension. |
+| `QDRANT_VECTOR_DISTANCE` | `cosine` | Distance metric for the dense vector index. |
+| `QDRANT_DENSE_VECTOR_NAME` | `dense` | Named dense vector in the Qdrant collection. |
+| `QDRANT_SPARSE_VECTOR_NAME` | `bm25` | Named sparse vector in the Qdrant collection. |
+| `QDRANT_ALLOW_RECREATE` | `false` | Allow destructive recreation of a legacy collection. |
 | `EMBEDDING_MODEL` | `nomic-ai/nomic-embed-text-v1.5` | Target model path/name on HuggingFace. |
+| `BM25_MODEL_NAME` | `Qdrant/bm25` | Sparse BM25 embedding model. |
+| `CHUNK_SIZE` | `1000` | Maximum characters per text chunk. |
+| `CHUNK_OVERLAP` | `200` | Character overlap between consecutive chunks. |
 
 ---
 
@@ -185,7 +195,7 @@ helm test embedding-svc --logs
 **Test cases**
 
 | Test | File | What it checks |
-| :--- | :--- | :--- |
+|---|---|---|
 | Health check | `test_health.yaml` | `GET /api/v1/health` returns HTTP 200. |
 | Chunking logic | `test_chunking.yaml` | Text chunking produces correct chunk counts, overlap regions, and handles edge cases (empty input, exact step size). |
 | Qdrant collection | `test_qdrant.yaml` | The configured Qdrant collection exists and is reachable from within the cluster. |

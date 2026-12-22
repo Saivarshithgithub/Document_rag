@@ -7,19 +7,22 @@ A lightweight FastAPI wrapper around [Ollama](https://ollama.com) that provides 
 ## How it fits in the stack
 
 ```mermaid
-graph LR
-    A[User] --> B[frontend-svc]
-    B --> C[Orchestrator]
-    C -->|pre-built messages array| D[inference-svc]
-    D -->|api/chat| E[Ollama]
+flowchart LR
+    User([User]) --> Frontend["Open WebUI<br/>frontend-svc"]
+    Frontend -->|"OpenAI-compatible request"| Adapter["Adapter<br/>frontend-svc-adapter :8001"]
+    Adapter -->|"POST /api/v1/chat"| Orchestrator["orchestrator-svc"]
+    Orchestrator -->|"pre-built messages array"| Inference["inference-svc"]
+    Inference -->|"api/chat"| Ollama["Ollama"]
 
-    subgraph "this service"
-    D
-    E
+    subgraph this["this service"]
+        Inference
+        Ollama
     end
 
-    style D fill:#4a90d9,color:#fff,stroke:#2c5f8a,stroke-width:2px
-    style E fill:#5a9e6f,color:#fff,stroke:#3b6b4a,stroke-width:2px
+    classDef inference fill:#4a90d9,color:#fff,stroke:#2c5f8a,stroke-width:2px;
+    classDef ollama fill:#5a9e6f,color:#fff,stroke:#3b6b4a,stroke-width:2px;
+    class Inference inference;
+    class Ollama ollama;
 ```
 
 The orchestrator is the sole caller. It sends a pre-built `messages` array; this service forwards it to Ollama and returns the answer.
@@ -29,7 +32,7 @@ The orchestrator is the sole caller. It sends a pre-built `messages` array; this
 ## API
 
 | Method | Path | Description |
-|--------|------|-------------|
+|---|---|---|
 | `POST` | `/api/v1/generate` | Run inference. Accepts a messages array, returns answer and model name. |
 | `GET` | `/health` | Liveness/readiness probe. Checks Ollama reachability. |
 | `GET` | `/` | Root ping. Returns `{"status": "ok", "service": "inference-svc"}`. |
@@ -57,10 +60,10 @@ The orchestrator is the sole caller. It sends a pre-built `messages` array; this
 **Error responses**
 
 | Status | Meaning |
-|--------|---------|
-| `504`  | Ollama did not respond within the configured timeout |
-| `503`  | Ollama process is unreachable |
-| `502`  | Ollama returned an HTTP error |
+|---|---|
+| `504` | Ollama did not respond within the configured timeout |
+| `503` | Ollama process is unreachable |
+| `502` | Ollama returned an HTTP error |
 
 ### GET /health
 
@@ -76,13 +79,13 @@ Returns `"status": "ok"` when Ollama is reachable and the model is loaded, `"sta
 
 All settings are read from environment variables (or a `.env` file for local dev).
 
-| Environment Variable     | Default                    | Description |
-|--------------------------|----------------------------|-------------|
-| `OLLAMA_BASE_URL`         | `http://localhost:11434`   | Ollama API endpoint |
-| `OLLAMA_MODEL`            | `qwen2.5:3b`               | Model to use for inference |
-| `OLLAMA_TIMEOUT_SECONDS`  | `600`                      | Per-request inference timeout in seconds |
-| `OLLAMA_NUM_PARALLEL`     | `3`                        | Max concurrent Ollama requests (consumed by the Ollama runtime process, not the FastAPI app) |
-| `DEBUG`                   | `false`                    | Enable debug mode |
+| Environment Variable | Default | Description |
+|---|---|---|
+| `OLLAMA_BASE_URL` | `http://localhost:11434` | Ollama API endpoint |
+| `OLLAMA_MODEL` | `qwen2.5:3b` | Model to use for inference |
+| `OLLAMA_TIMEOUT_SECONDS` | `600` | Per-request inference timeout in seconds |
+| `OLLAMA_NUM_PARALLEL` | `3` | Max concurrent Ollama requests (consumed by the Ollama runtime process, not the FastAPI app) |
+| `DEBUG` | `false` | Enable debug mode |
 
 In Kubernetes, these are injected via the Helm chart (`helm/values.yaml`).
 
@@ -175,7 +178,7 @@ helm upgrade inference-svc ./inference-svc/helm -n document-rag
 ### Key Helm values (`helm/values.yaml`)
 
 | Value | Default | Description |
-|-------|---------|-------------|
+|---|---|---|
 | `replicaCount` | `2` | Number of pod replicas |
 | `image.repository` | `document-rag/inference-svc` | Image to deploy |
 | `image.tag` | `latest` | Image tag |
@@ -192,7 +195,7 @@ helm upgrade inference-svc ./inference-svc/helm -n document-rag
 The Deployment uses a **startupProbe** to absorb model load time, allowing liveness and readiness to start with zero initial delay.
 
 | Probe | Path | Initial delay | Period | Notes |
-|-------|------|---------------|--------|-------|
+|---|---|---|---|---|
 | Startup | `/health` | n/a | 10s | Up to 5 min (failureThreshold: 30) for model load |
 | Liveness | `/health` | 0s | 30s | Restarts pod if Ollama dies post-startup |
 | Readiness | `/health` | 0s | 10s | Removes pod from Service endpoints if unhealthy |
@@ -220,7 +223,7 @@ pytest tests/
 ### What is covered
 
 | File | Surface tested |
-|------|---------------|
+|---|---|
 | `tests/test_routes.py` | `POST /api/v1/generate`: happy path, all error translations, input validation, payload contract, malformed Ollama responses |
 | `tests/test_health.py` | `GET /health` and `GET /`: Ollama reachable/unreachable, model missing, invalid JSON, timeout |
 

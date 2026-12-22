@@ -7,20 +7,26 @@ The central coordinator of the Document RAG AI chatbot stack. orchestrator-svc i
 ## How it fits in the stack
 
 ```mermaid
-graph LR
-    A[User] --> B[frontend-svc]
-    B --> C[orchestrator-svc]
-    C -->|POST /api/v1/search-knowledge-base| D[embedding-svc]
-    D --> E[qdrant-svc]
-    C -->|POST /api/v1/generate| F[inference-svc]
+flowchart LR
+    User([User]) --> Frontend["frontend-svc"]
+    Frontend --> Adapter["Adapter<br/>frontend-svc-adapter :8001"]
+    Adapter --> Orchestrator["orchestrator-svc"]
+    Orchestrator -->|"POST /api/v1/search-knowledge-base"| Embedding["embedding-svc"]
+    Embedding --> Qdrant["qdrant-svc"]
+    Orchestrator -->|"POST /api/v1/generate"| Inference["inference-svc"]
+    Classifier["classifier-svc (CronJob)"] <-->|"reads PDFs, writes model"| PVC[("classifier-data-pvc")]
+    PVC -->|"poll + reload (~10 s)"| Orchestrator
 
-    subgraph "this service"
-    C
+    subgraph this["this service"]
+        Orchestrator
     end
 
-    style C fill:#4a90d9,color:#fff,stroke:#2c5f8a,stroke-width:2px
-    style D fill:#7b68ee,color:#fff,stroke:#5a4fcf,stroke-width:2px
-    style F fill:#5a9e6f,color:#fff,stroke:#3b6b4a,stroke-width:2px
+    classDef orchestrator fill:#4a90d9,color:#fff,stroke:#2c5f8a,stroke-width:2px;
+    classDef embedding fill:#7b68ee,color:#fff,stroke:#5a4fcf,stroke-width:2px;
+    classDef inference fill:#5a9e6f,color:#fff,stroke:#3b6b4a,stroke-width:2px;
+    class Orchestrator orchestrator;
+    class Embedding embedding;
+    class Inference inference;
 ```
 
 All routing intelligence lives here: greeting-family intents (greeting / thanks / farewell / how_are_you / identity) are caught before touching the KB (knowledge base) and answered with canned responses, meta-conversational queries with chat history are answered from history alone, and genuine knowledge queries go through retrieval, deduplication, and context assembly before inference is called. Downstream services (embedding-svc and inference-svc) are stateless from the orchestrator's perspective; all session state and routing decisions belong here.
@@ -32,9 +38,9 @@ Intent classification uses a trained multi-class ML model (TF-IDF + Logistic Reg
 ## API
 
 | Method | Path | Description |
-|--------|------|-------------|
+|---|---|---|
 | `POST` | `/api/v1/chat` | Route and respond to a user query. |
-| `GET` | `/health` | Composite liveness probe. Checks inference-svc and embedding-svc. |
+| `GET` | `/api/v1/health` | Composite health probe. Checks `inference-svc` and `embedding-svc`. |
 | `GET` | `/` | Root ping. Returns `{"status": "ok", "service": "orchestrator-svc"}`. |
 
 ### POST /api/v1/chat
@@ -54,7 +60,7 @@ Intent classification uses a trained multi-class ML model (TF-IDF + Logistic Reg
 ```
 
 | Field | Type | Required | Description |
-|-------|------|----------|-------------|
+|---|---|---|---|
 | `prompt` | `string` | Yes | Non-empty user query. |
 | `chat_history` | `ChatMessage[]` | No | Prior turns in `role`/`content` format. Defaults to `[]`. |
 | `user_id` | `string` | No | Caller identifier for logging. |
@@ -88,12 +94,12 @@ System tasks (`SYSTEM_TITLE_GENERATION`, `SYSTEM_FOLLOWUP_GENERATION`) skip KB (
 **Error responses**
 
 | Status | Meaning |
-|--------|---------|
-| `422`  | Missing or empty `prompt` |
-| `504`  | Downstream service (embedding or inference) timed out |
-| `503`  | Downstream service is unreachable |
-| `502`  | Downstream service returned an HTTP error |
-| `500`  | Unexpected internal error |
+|---|---|
+| `422` | Missing or empty `prompt` |
+| `504` | Downstream service (embedding or inference) timed out |
+| `503` | Downstream service is unreachable |
+| `502` | Downstream service returned an HTTP error |
+| `500` | Unexpected internal error |
 
 ### GET /health
 
@@ -121,7 +127,7 @@ All settings are read from environment variables (or a `.env` file for local dev
 | `EMBEDDING_TIMEOUT_SECONDS` | `30` | Per-request timeout for knowledge base (KB) search |
 | `SEARCH_PATH` | `/api/v1/search-knowledge-base` | Embedding service search endpoint |
 | `KNOWLEDGE_BASE_TOP_K` | `3` | Number of KB chunks to include in RAG context |
-| `MIN_RELEVANCE_SCORE` | `0.60` | Minimum cosine similarity for KB results |
+| `MIN_RELEVANCE_SCORE` | `0.60` | Minimum dense similarity threshold passed to KB search |
 | `INFERENCE_SVC_HOST` | `inference-svc` | Hostname of the inference service |
 | `INFERENCE_SVC_PORT` | `8000` | Port of the inference service |
 | `INFERENCE_SVC_GENERATE_PATH` | `/api/v1/generate` | Inference service generate endpoint |
@@ -201,13 +207,13 @@ helm upgrade orchestrator-svc ./orchestrator-svc/helm -n document-rag
 ### Key Helm values (`helm/values.yaml`)
 
 | Value | Default | Description |
-|-------|---------|-------------|
+|---|---|---|
 | `replicaCount` | `1` | Number of pod replicas |
 | `image.repository` | `document-rag/orchestrator-svc` | Image to deploy |
 | `image.tag` | `latest` | Image tag |
 | `image.pullPolicy` | `Never` | `Never` for minikube local images; use `IfNotPresent` for a real registry |
 | `env.knowledgeBaseTopK` | `3` | Knowledge base (KB) chunks per RAG call |
-| `env.minRelevanceScore` | `0.60` | Cosine similarity threshold |
+| `env.minRelevanceScore` | `0.60` | Minimum dense similarity threshold |
 | `env.inferenceTimeoutSeconds` | `600` | Inference timeout |
 | `env.ragHistoryTurns` | `1` | History turns in RAG prompts |
 | `env.historyOnlyMaxTurns` | `10` | History cap for non-RAG paths |
@@ -222,9 +228,9 @@ helm upgrade orchestrator-svc ./orchestrator-svc/helm -n document-rag
 ### Health probes
 
 | Probe | Path | Initial delay | Period | Notes |
-|-------|------|---------------|--------|-------|
+|---|---|---|---|---|
 | Liveness | `/` | 20s | 15s | Restarts pod if the app process dies |
-| Readiness | `/health` | 10s | 5s | Removes pod from Service endpoints if downstream services are unreachable |
+| Readiness | `/api/v1/health` | 10s | 5s | Removes pod from Service endpoints if downstream services are unreachable |
 
 ---
 
@@ -249,9 +255,9 @@ pytest tests/
 ### What is covered
 
 | File | Surface tested |
-|------|---------------|
+|---|---|
 | `tests/test_routes.py` | `POST /api/v1/chat`: all 5 routing branches, error translation (504/503/502/500), input validation, deduplication, history capping, response shape |
-| `tests/test_health.py` | `GET /health` and `GET /`: both services healthy, inference down, embedding down, both down |
+| `tests/test_health.py` | `GET /api/v1/health` and `GET /`: both services healthy, inference down, embedding down, both down |
 | `tests/test_helpers.py` | Pure helpers: `build_search_query`, `Classifier.classify` (per-class smoke tests), `canned_response_for`, `fetch_and_clean_kb` (dedup/cap/over-fetch), `cap_history`, `is_retryable` |
 
 > **Note**: `Classifier.classify` uses the ML classifier loaded by `Classifier.__init__`. The test module instantiates a `Classifier` with the default settings; if `CLASSIFIER_MODEL_PATH` does not point at a real model file, `classify` returns `"task"` for all inputs (safe-fallback mode) and the per-class assertions will fail. Point `CLASSIFIER_MODEL_PATH` at a local copy of `greeting_classifier.joblib` before running.

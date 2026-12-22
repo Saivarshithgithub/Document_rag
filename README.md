@@ -6,27 +6,19 @@ Document RAG is a localized AI chatbot for product documentation. It provides CL
 
 Document RAG is built as a set of microservices following a RAG (Retrieval-Augmented Generation) pattern:
 
-```
-Frontend (Open WebUI)
-        │
-        ▼
- orchestrator-svc   ──►  embedding-svc  ──►  qdrant-svc (Vector DB)
-        │
-        ├──►  inference-engine (Ollama LLM)
-        │
-        └──►  postgresql-svc (Chat History)
-```
+![Document RAG architecture](docs/diagrams/document-rag-architecture.svg)
 
 ## Services
 
 | Service | Description | Port |
 |---|---|---|
-| `qdrant-svc` | Qdrant vector database — stores document embeddings | 6333 |
-| `embedding-svc` | Parses and chunks documents, creates embeddings, serves context for queries | 8000 |
-| `orchestrator-svc` | Core orchestration layer — routes requests between all services | 8001 |
-| `postgresql-svc` | PostgreSQL database — stores per-user chat history | 5432 |
-| `inference-engine` | Ollama-based LLM inference server | 11434 |
-| `frontend-svc` | Open WebUI — browser-based chat interface | 8080 |
+| `qdrant-svc` | Qdrant vector database (StatefulSet) storing dense and BM25 sparse embeddings | 6333 |
+| `embedding-svc` | FastAPI service for hybrid knowledge-base search; `embedding-svc-doc-pull` CronJob parses, chunks, and embeds PDFs into Qdrant | 8000 |
+| `orchestrator-svc` | Core orchestration layer routing requests, classifying intent, retrieving context, and calling inference | 8000 |
+| `inference-svc` | FastAPI wrapper around local Ollama (`qwen2.5:3b`) for LLM inference | 8000 |
+| `classifier-svc` | CronJob that trains the intent classifier and publishes the model to shared `classifier-data-pvc` | — |
+| `frontend-svc` | Open WebUI browser-based chat interface | 8080 |
+| `frontend-svc-adapter` | Separate Adapter service translating OpenAI-compatible requests to the orchestrator chat API | 8001 |
 | `document-rag-deploy` | Parent Helm umbrella chart for one-shot deployment | — |
 
 ## Repository Structure

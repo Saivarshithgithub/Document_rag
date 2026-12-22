@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1520" height="300" viewBox="0 0 1520 300" role="img" aria-label="Qdrant ingestion and indexing data flow diagram">
+<defs><marker id="arrow-success" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#16a34a"/></marker><marker id="arrow-failure" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#dc2626"/></marker></defs>
+<style>text { font-variant-numeric: tabular-nums; }</style>
+<rect x="0" y="0" width="1520" height="300" fill="#ffffff"/>
+<rect x="244" y="48" width="544" height="212" rx="18" fill="#f0fdfa" stroke="#ccfbf1" stroke-width="1"/>
+<text x="264" y="74" font-family="Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Arial, sans-serif" font-size="11.8" font-weight="650" fill="#0f766e" text-anchor="start" >Vectorization</text>
+<rect x="802" y="48" width="694" height="212" rx="18" fill="#eff6ff" stroke="#dbeafe" stroke-width="1"/>
+<text x="822" y="74" font-family="Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Arial, sans-serif" font-size="11.8" font-weight="650" fill="#1d4ed8" text-anchor="start" >Vector Database</text>
+<g id="node-pdf">
+<rect x="44" y="118" width="150" height="72" rx="14" fill="#ffffff" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="5 4"/>
+<text x="119" y="150.5" font-family="Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Arial, sans-serif" font-size="13.8" font-weight="600" fill="#334155" text-anchor="middle" >PDF documents</text>
+<text x="119" y="167" font-family="Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Arial, sans-serif" font-size="10.8" font-weight="400" fill="#64748b" text-anchor="middle" >source files</text>
+</g>
+<g id="node-embedding">
+<rect x="272" y="102" width="180" height="104" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3"/>
+<rect x="273" y="114" width="4" height="80" rx="2" fill="#0d9488"/>
+<rect x="272" y="102" width="180" height="104" rx="14" fill="#bbf7d0" stroke="#16a34a" stroke-width="2.4" opacity="0" pointer-events="none"><animate attributeName="opacity" dur="8s" repeatCount="indefinite" calcMode="linear" values="0;0;0.80;0.12;0.80;0;0;0" keyTimes="0;0.1462;0.1588;0.1762;0.1937;0.2188;0.9999;1"/></rect>
+<text x="292" y="142.5" font-family="Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Arial, sans-serif" font-size="14.4" font-weight="650" fill="#0f172a" text-anchor="start" >Embedding Service</text>
+<text x="292" y="159" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.6" font-weight="400" fill="#475569" text-anchor="start" >doc-pull CronJob</text>
+<text x="292" y="175.5" font-family="Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Arial, sans-serif" font-size="10.4" font-weight="400" fill="#64748b" text-anchor="start" >parse · chunk · embed</text>
+</g>
+<g id="node-embeddings">
+<rect x="530" y="102" width="236" height="104" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3"/>
+<rect x="531" y="114" width="4" height="80" rx="2" fill="#7c3aed"/>
+<rect x="530" y="102" width="236" height="104" rx="14" fill="#bbf7d0" stroke="#16a34a" stroke-width="2.4" opacity="0" pointer-events="none"><animate attributeName="opacity" dur="8s" repeatCount="indefinite" calcMode="linear" values="0;0;0.80;0.12;0.80;0;0;0" keyTimes="0;0.2512;0.2637;0.2812;0.2987;0.3237;0.9999;1"/></rect>
+<text x="550" y="142.5" font-family="Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Arial, sans-serif" font-size="14.4" font-weight="650" fill="#0f172a" text-anchor="start" >Embeddings + Metadata</text>
+<text x="550" y="159" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.6" font-weight="400" fill="#475569" text-anchor="start" >768-d dense + BM25 sparse</text>
+<text x="550" y="175.5" font-family="Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Arial, sans-serif" font-size="10.4" font-weight="400" fill="#64748b" text-anchor="start" >text · chunk_index · file_source</text>
+</g>
+<g id="node-qdrant">
+<rect x="844" y="102" width="180" height="104" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3"/>
+<rect x="845" y="114" width="4" height="80" rx="2" fill="#0891b2"/>
+<rect x="844" y="102" width="180" height="104" rx="14" fill="#bbf7d0" stroke="#16a34a" stroke-width="2.4" opacity="0" pointer-events="none"><animate attributeName="opacity" dur="8s" repeatCount="indefinite" calcMode="linear" values="0;0;0.80;0.12;0.80;0;0;0" keyTimes="0;0.3638;0.3763;0.3938;0.4113;0.4363;0.9999;1"/></rect>
+<text x="864" y="142.5" font-family="Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Arial, sans-serif" font-size="14.4" font-weight="650" fill="#0f172a" text-anchor="start" >Qdrant Service</text>
+<text x="864" y="159" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.6" font-weight="400" fill="#475569" text-anchor="start" >qdrant-svc · :6333</text>
+<text x="864" y="175.5" font-family="Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Arial, sans-serif" font-size="10.4" font-weight="400" fill="#64748b" text-anchor="start" >hybrid collection</text>
+</g>
+<g id="node-storage">
+<rect x="1102" y="102" width="184" height="104" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3"/>
+<rect x="1103" y="114" width="4" height="80" rx="2" fill="#0891b2"/>
+<rect x="1102" y="102" width="184" height="104" rx="14" fill="#bbf7d0" stroke="#16a34a" stroke-width="2.4" opacity="0" pointer-events="none"><animate attributeName="opacity" dur="8s" repeatCount="indefinite" calcMode="linear" values="0;0;0.80;0.12;0.80;0;0;0" keyTimes="0;0.4688;0.4813;0.4988;0.5163;0.5413;0.9999;1"/></rect>
+<text x="1122" y="142.5" font-family="Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Arial, sans-serif" font-size="14.4" font-weight="650" fill="#0f172a" text-anchor="start" >Storage &amp; Indexing</text>
+<text x="1122" y="159" font-family="Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Arial, sans-serif" font-size="11.2" font-weight="400" fill="#475569" text-anchor="start" >Qdrant persistent storage</text>
+<text x="1122" y="175.5" font-family="Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Arial, sans-serif" font-size="10.4" font-weight="400" fill="#64748b" text-anchor="start" >dense + sparse index</text>
+</g>
+<g id="node-points">
+<rect x="1364" y="118" width="122" height="72" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3"/>
+<rect x="1365" y="130" width="4" height="48" rx="2" fill="#0891b2"/>
+<rect x="1364" y="118" width="122" height="72" rx="14" fill="#bbf7d0" stroke="#16a34a" stroke-width="2.4" opacity="0" pointer-events="none"><animate attributeName="opacity" dur="8s" repeatCount="indefinite" calcMode="linear" values="0;0;0.80;0.12;0.80;0;0;0" keyTimes="0;0.5738;0.5863;0.6038;0.6213;0.6463;0.9999;1"/></rect>
+<text x="1384" y="150.5" font-family="Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Arial, sans-serif" font-size="14.4" font-weight="650" fill="#0f172a" text-anchor="start" >Points</text>
+<text x="1384" y="167" font-family="Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Arial, sans-serif" font-size="10.4" font-weight="400" fill="#64748b" text-anchor="start" >stored vectors</text>
+</g>
+<path d="M 194 154 L 272 154" fill="none" stroke="#16a34a" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-success)"/>
+<path d="M 452 154 L 530 154" fill="none" stroke="#16a34a" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-success)"/>
+<path d="M 766 154 L 844 154" fill="none" stroke="#16a34a" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-success)"/>
+<path d="M 1024 154 L 1102 154" fill="none" stroke="#16a34a" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-success)"/>
+<path d="M 1286 154 L 1364 154" fill="none" stroke="#16a34a" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-success)"/>
+<g opacity="0" pointer-events="none"><circle r="11" fill="#22c55e" opacity="0.22"/><circle r="6.2" fill="#22c55e" stroke="#ffffff" stroke-width="1.6"/><animateMotion dur="8s" repeatCount="indefinite" calcMode="linear" path="M 194 154 L 272 154" keyPoints="0;0;1;1" keyTimes="0;0.0688;0.1462;1"/><animate attributeName="opacity" dur="8s" repeatCount="indefinite" calcMode="linear" values="0;0;1;1;0;0" keyTimes="0;0.0683;0.0688;0.1462;0.147;1"/></g>
+<circle cx="272" cy="154" r="5.5" fill="none" stroke="#16a34a" stroke-width="1.7" opacity="0" pointer-events="none"><animate attributeName="r" dur="8s" repeatCount="indefinite" calcMode="linear" values="5.5;5.5;5.5;23;23" keyTimes="0;0.1457;0.1462;0.2313;1"/><animate attributeName="opacity" dur="8s" repeatCount="indefinite" calcMode="linear" values="0;0;0.72;0;0" keyTimes="0;0.1457;0.1462;0.2313;1"/></circle>
+<g opacity="0" pointer-events="none"><circle r="11" fill="#22c55e" opacity="0.22"/><circle r="6.2" fill="#22c55e" stroke="#ffffff" stroke-width="1.6"/><animateMotion dur="8s" repeatCount="indefinite" calcMode="linear" path="M 452 154 L 530 154" keyPoints="0;0;1;1" keyTimes="0;0.1737;0.2512;1"/><animate attributeName="opacity" dur="8s" repeatCount="indefinite" calcMode="linear" values="0;0;1;1;0;0" keyTimes="0;0.1732;0.1737;0.2512;0.252;1"/></g>
+<circle cx="530" cy="154" r="5.5" fill="none" stroke="#16a34a" stroke-width="1.7" opacity="0" pointer-events="none"><animate attributeName="r" dur="8s" repeatCount="indefinite" calcMode="linear" values="5.5;5.5;5.5;23;23" keyTimes="0;0.2507;0.2512;0.3362;1"/><animate attributeName="opacity" dur="8s" repeatCount="indefinite" calcMode="linear" values="0;0;0.72;0;0" keyTimes="0;0.2507;0.2512;0.3362;1"/></circle>
+<g opacity="0" pointer-events="none"><circle r="11" fill="#22c55e" opacity="0.22"/><circle r="6.2" fill="#22c55e" stroke="#ffffff" stroke-width="1.6"/><animateMotion dur="8s" repeatCount="indefinite" calcMode="linear" path="M 766 154 L 844 154" keyPoints="0;0;1;1" keyTimes="0;0.2787;0.3638;1"/><animate attributeName="opacity" dur="8s" repeatCount="indefinite" calcMode="linear" values="0;0;1;1;0;0" keyTimes="0;0.2782;0.2787;0.3638;0.3646;1"/></g>
+<circle cx="844" cy="154" r="5.5" fill="none" stroke="#16a34a" stroke-width="1.7" opacity="0" pointer-events="none"><animate attributeName="r" dur="8s" repeatCount="indefinite" calcMode="linear" values="5.5;5.5;5.5;23;23" keyTimes="0;0.3633;0.3638;0.4488;1"/><animate attributeName="opacity" dur="8s" repeatCount="indefinite" calcMode="linear" values="0;0;0.72;0;0" keyTimes="0;0.3633;0.3638;0.4488;1"/></circle>
+<g opacity="0" pointer-events="none"><circle r="11" fill="#22c55e" opacity="0.22"/><circle r="6.2" fill="#22c55e" stroke="#ffffff" stroke-width="1.6"/><animateMotion dur="8s" repeatCount="indefinite" calcMode="linear" path="M 1024 154 L 1102 154" keyPoints="0;0;1;1" keyTimes="0;0.3913;0.4688;1"/><animate attributeName="opacity" dur="8s" repeatCount="indefinite" calcMode="linear" values="0;0;1;1;0;0" keyTimes="0;0.3908;0.3913;0.4688;0.4696;1"/></g>
+<circle cx="1102" cy="154" r="5.5" fill="none" stroke="#16a34a" stroke-width="1.7" opacity="0" pointer-events="none"><animate attributeName="r" dur="8s" repeatCount="indefinite" calcMode="linear" values="5.5;5.5;5.5;23;23" keyTimes="0;0.4683;0.4688;0.5538;1"/><animate attributeName="opacity" dur="8s" repeatCount="indefinite" calcMode="linear" values="0;0;0.72;0;0" keyTimes="0;0.4683;0.4688;0.5538;1"/></circle>
+<g opacity="0" pointer-events="none"><circle r="11" fill="#22c55e" opacity="0.22"/><circle r="6.2" fill="#22c55e" stroke="#ffffff" stroke-width="1.6"/><animateMotion dur="8s" repeatCount="indefinite" calcMode="linear" path="M 1286 154 L 1364 154" keyPoints="0;0;1;1" keyTimes="0;0.4963;0.5738;1"/><animate attributeName="opacity" dur="8s" repeatCount="indefinite" calcMode="linear" values="0;0;1;1;0;0" keyTimes="0;0.4958;0.4963;0.5738;0.5746;1"/></g>
+<circle cx="1364" cy="154" r="5.5" fill="none" stroke="#16a34a" stroke-width="1.7" opacity="0" pointer-events="none"><animate attributeName="r" dur="8s" repeatCount="indefinite" calcMode="linear" values="5.5;5.5;5.5;23;23" keyTimes="0;0.5733;0.5738;0.6588;1"/><animate attributeName="opacity" dur="8s" repeatCount="indefinite" calcMode="linear" values="0;0;0.72;0;0" keyTimes="0;0.5733;0.5738;0.6588;1"/></circle>
+<g><circle cx="233" cy="154" r="10.5" fill="#ffffff" stroke="#16a34a" stroke-width="1.8"/><text x="233" y="157.6" font-family="Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Arial, sans-serif" font-size="10.2" font-weight="700" fill="#166534" text-anchor="middle" >1</text></g>
+<text x="233" y="134" font-family="Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Arial, sans-serif" font-size="10.7" font-weight="500" fill="#334155" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round">scan PDFs</text>
+<g><circle cx="491" cy="154" r="10.5" fill="#ffffff" stroke="#16a34a" stroke-width="1.8"/><text x="491" y="157.6" font-family="Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Arial, sans-serif" font-size="10.2" font-weight="700" fill="#166534" text-anchor="middle" >2</text></g>
+<text x="491" y="124" font-family="Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Arial, sans-serif" font-size="10.4" font-weight="500" fill="#334155" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round">Generate</text>
+<text x="491" y="136" font-family="Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Arial, sans-serif" font-size="10.4" font-weight="500" fill="#334155" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round">Vectors</text>
+<g><circle cx="805" cy="154" r="10.5" fill="#ffffff" stroke="#16a34a" stroke-width="1.8"/><text x="805" y="157.6" font-family="Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Arial, sans-serif" font-size="10.2" font-weight="700" fill="#166534" text-anchor="middle" >3</text></g>
+<text x="805" y="124" font-family="Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Arial, sans-serif" font-size="10.4" font-weight="500" fill="#334155" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round">REST / gRPC</text>
+<text x="805" y="136" font-family="Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Arial, sans-serif" font-size="10.4" font-weight="500" fill="#334155" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round">API</text>
+<g><circle cx="1063" cy="154" r="10.5" fill="#ffffff" stroke="#16a34a" stroke-width="1.8"/><text x="1063" y="157.6" font-family="Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Arial, sans-serif" font-size="10.2" font-weight="700" fill="#166534" text-anchor="middle" >4</text></g>
+<text x="1063" y="134" font-family="Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Arial, sans-serif" font-size="10.7" font-weight="500" fill="#334155" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round">store vectors</text>
+<g><circle cx="1325" cy="154" r="10.5" fill="#ffffff" stroke="#16a34a" stroke-width="1.8"/><text x="1325" y="157.6" font-family="Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Arial, sans-serif" font-size="10.2" font-weight="700" fill="#166534" text-anchor="middle" >5</text></g>
+<text x="1325" y="134" font-family="Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Arial, sans-serif" font-size="10.7" font-weight="500" fill="#334155" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round">Store</text>
+<metadata>Animation cycle: 8s; 5 sequential numbered flows.</metadata>
+</svg>

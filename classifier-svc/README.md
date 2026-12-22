@@ -17,7 +17,11 @@ sequenceDiagram
     participant PVC as classifier-data-pvc
     participant Orchestrator as Orchestrator SVC
 
+    rect rgba(148, 163, 184, 0.14)
     Admin->>PVC: kubectl cp *.pdf  (drop new docs)
+    end
+
+    rect rgba(59, 130, 246, 0.10)
     Note over CronJob: Scheduled trigger (default 02:00 daily)
     CronJob->>PVC: Read /data/pdfs/ and /data/cache/dataset_cache.json
     CronJob->>Ollama: Generate task sentences for new topics only
@@ -25,8 +29,12 @@ sequenceDiagram
     CronJob->>CronJob: Assemble dataset + train TF-IDF + LogisticRegression
     CronJob->>PVC: Write /models/greeting_classifier.joblib (after training succeeds)
     CronJob->>PVC: Commit updated dataset_cache.json (after model write)
+    end
+
+    rect rgba(34, 197, 94, 0.10)
     Orchestrator->>PVC: Poll /models/greeting_classifier.joblib mtime (every ~10s)
     Orchestrator->>Orchestrator: On change, joblib.load and atomic swap in memory
+    end
 ```
 
 The classifier is not a network service. The Orchestrator Service loads the `.joblib` file from the shared PVC and refreshes its in-memory copy automatically when the file changes (no HTTP hop, no pod restart required). Inference adds ~1ms per classification.

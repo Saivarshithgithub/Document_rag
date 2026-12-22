@@ -5,13 +5,13 @@ Umbrella Helm chart that deploys the full Document RAG AI chatbot stack as a sin
 ## Services
 
 | Service | Type | Default | Notes |
-|---------|------|---------|-------|
-| qdrant-svc | Deployment | enabled | Vector database |
-| embedding-svc | Deployment + CronJob | enabled | CronJob pulls/indexes docs into qdrant every 5 min |
-| inference-svc | Deployment | enabled | Runs Ollama LLM (qwen2.5:3b) |
-| classifier-svc | CronJob | enabled | Retrains intent classifier daily at 02:00 |
-| orchestrator-svc | Deployment | enabled | RAG orchestration layer |
-| frontend-svc | Deployment | enabled | Open WebUI + adapter sidecar |
+|---|---|---|---|
+| `qdrant-svc` | StatefulSet | `enabled` | Qdrant vector database |
+| `embedding-svc` | Deployment + CronJob | `enabled` | CronJob pulls and indexes documents into Qdrant every 5 minutes |
+| `inference-svc` | Deployment | `enabled` | Runs Ollama LLM (`qwen2.5:3b`) |
+| `classifier-svc` | CronJob | `enabled` | Retrains the intent classifier daily at 02:00 |
+| `orchestrator-svc` | Deployment | `enabled` | RAG orchestration layer |
+| `frontend-svc` | Deployment (Open WebUI) + Deployment (adapter) | `enabled` | Open WebUI and separate adapter Deployment |
 
 ## Deploy
 
